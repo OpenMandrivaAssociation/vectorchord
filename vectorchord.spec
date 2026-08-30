@@ -13,7 +13,7 @@
 
 Name:		vectorchord
 Version:	1.1.1
-Release:	1
+Release:	2
 Summary:	Scalable vector search extension for PostgreSQL
 License:	AGPL-3.0-only OR Elastic-2.0
 Group:		Databases
@@ -29,6 +29,7 @@ BuildRequires:	cmake(Clang)
 BuildRequires:	cmake(LLVM)
 BuildRequires:	pkgconfig(libpq)
 Requires:	postgresql-server
+Requires:	postgresql-preload-d
 Requires:	pgvector
 Provides:	vchord = %{EVRD}
 
@@ -37,10 +38,9 @@ VectorChord (vchord) is a PostgreSQL extension for scalable, disk-friendly
 vector similarity search. It is the successor to pgvecto.rs and is required
 by Immich. It depends on the pgvector data types.
 
-After installing, add the following to postgresql.conf and restart the
-server:
-
-	shared_preload_libraries = 'vchord'
+Installing this package preloads vchord when PostgreSQL is started via
+systemd. Remove the package (dnf erase vectorchord) to stop loading it.
+A restart of postgresql.service is required after install or removal.
 
 Then, as a superuser:
 
@@ -71,6 +71,11 @@ export CFLAGS="%{optflags} -ffat-lto-objects"
 %install
 export PG_CONFIG=%{_bindir}/pg_config
 %make_install
+mkdir -p %{buildroot}%{_prefix}/lib/postgresql/preload.d
+printf '%s\n' \
+	'# Preload VectorChord at postmaster start (postgresql.service).' \
+	'# dnf erase vectorchord to stop loading it.' \
+	> %{buildroot}%{_prefix}/lib/postgresql/preload.d/vchord
 
 %files
 %license LICENSE licenses/LICENSE.AGPLv3 licenses/LICENSE.ELv2
@@ -78,3 +83,4 @@ export PG_CONFIG=%{_bindir}/pg_config
 %{_libdir}/postgresql/vchord.so
 %{_datadir}/postgresql/extension/vchord.control
 %{_datadir}/postgresql/extension/vchord--*.sql
+%{_prefix}/lib/postgresql/preload.d/vchord
