@@ -25,7 +25,6 @@ BuildRequires:	cargo
 BuildRequires:	rust >= 1.96
 BuildRequires:	rustfmt
 BuildRequires:	make
-BuildRequires:	clang
 BuildRequires:	cmake(Clang)
 BuildRequires:	cmake(LLVM)
 BuildRequires:	pkgconfig(libpq)
